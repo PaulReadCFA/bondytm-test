@@ -1,0 +1,325 @@
+/* ==========================================================================
+   Dividend Calculator Specific Styles
+   Model-specific colors, layouts, and components
+   Requires: cfa-base.css
+   ========================================================================== */
+
+/* ==========================================================================
+   1. MODEL-SPECIFIC COLOR ASSIGNMENTS
+   ========================================================================== */
+:root {
+  --color-dividend-constant: var(--color-blue-interactive);
+  --color-dividend-growth: var(--color-green-data);
+  --color-dividend-changing: var(--color-purple-bold);
+  --color-dividend-d: var(--color-orange-deep);
+  --color-dividend-r: var(--color-purple-bold);                 /* matches the MathML equations for r */
+  --color-dividend-g: var(--color-green-data);
+  --color-dividend-g-text: var(--color-dividend-g);            /* matches the chart + MathML equations for g */
+  
+  --color-model-constant: var(--color-dividend-constant);
+  --color-model-growth: var(--color-dividend-growth);
+  --color-model-changing: var(--color-dividend-changing);
+}
+
+/* ==========================================================================
+   2. MODEL SELECTOR BUTTONS
+   ========================================================================== */
+.model-controls {
+  border: none !important;
+  padding: 0 0 1rem 0 !important;
+}
+
+.model-btn[data-model="constant"].active {
+  background-color: var(--color-model-constant);
+  border-color: var(--color-model-constant);
+  color: white;
+}
+
+.model-btn[data-model="growth"].active {
+  background-color: var(--color-model-growth);
+  border-color: var(--color-model-growth);
+  color: white;
+}
+
+.model-btn[data-model="changing"].active {
+  background-color: var(--color-model-changing);
+  border-color: var(--color-model-changing);
+  color: white;
+}
+
+.model-btn[data-model="all"].active {
+  background-color: var(--color-blue-interactive);
+  border-color: var(--color-blue-interactive);
+  color: white;
+}
+
+/* ==========================================================================
+   3. FORMULA BOXES - Model-Specific Border Colors
+   ========================================================================== */
+.formula-box.constant {
+  border-left-color: var(--color-model-constant);
+}
+
+.formula-box.growth {
+  border-left-color: var(--color-model-growth);
+}
+
+.formula-box.changing {
+  border-left-color: var(--color-model-changing);
+}
+
+/* ==========================================================================
+   4. MODEL EQUATIONS GRID
+   ========================================================================== */
+.model-equations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .model-equations-grid {
+    grid-template-columns: 1fr 1fr 2.5fr;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1100px) {
+  .model-equations-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .formula-box.changing {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .model-equations-grid {
+    grid-template-columns: 1fr;
+  }
+  .formula-box {
+    min-height: auto;
+  }
+}
+
+/* Single model selected — expand the visible box to fill the full grid width */
+.model-equations-grid.single-model {
+  grid-template-columns: 1fr;
+}
+
+.model-equations-grid.single-model .formula-box {
+  grid-column: 1 / -1;
+  min-height: auto;
+}
+
+.formula-box.changing {
+  min-height: auto !important;
+  overflow: visible !important;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.formula-box.changing .changing-equation-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.formula-box.changing .equation-container {
+  overflow: visible !important;
+  max-height: none !important;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.formula-box.changing .equation-container::-webkit-scrollbar {
+  display: none;
+}
+
+.changing-equation-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+}
+
+/* ==========================================================================
+   5. RESULT BOXES - Model-Specific Styling
+   ========================================================================== */
+.result-box.model-constant {
+  background: var(--color-bg-blue);
+  border-color: var(--color-model-constant);
+}
+
+.result-box.model-growth {
+  background: var(--color-bg-green);
+  border-color: var(--color-model-growth);
+}
+
+.result-box.model-changing {
+  background: var(--color-bg-purple);
+  border-color: var(--color-model-changing);
+}
+
+.result-title.model-constant {
+  color: #1e40af;
+  font-size: 1rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.result-title.model-growth {
+  color: var(--color-green-data);
+  font-size: 1rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.result-title.model-changing {
+  color: #6b21a8;
+  font-size: 1rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.result-value.model-constant {
+  color: var(--color-model-constant);
+}
+
+.result-value.model-growth {
+  color: var(--color-model-growth);
+}
+
+.result-value.model-changing {
+  color: var(--color-model-changing);
+}
+
+.result-formula {
+  font-size: 0.9rem;
+  font-family: 'Courier New', monospace;
+  color: var(--color-gray-800);
+  background: white;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  margin-top: 0.25rem;
+  border: 1px solid var(--color-gray-200);
+}
+
+/* ==========================================================================
+   6. EQUATION RESULT TEXT
+   ========================================================================== */
+.equation-result-main {
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  text-align: center;
+}
+
+.equation-result-main.constant {
+  color: #2d59c4;
+  background: rgba(60, 106, 229, 0.08);
+}
+
+.equation-result-main.growth {
+  color: var(--color-model-growth);
+  background: rgba(21, 128, 61, 0.08);
+}
+
+.equation-result-main.changing {
+  color: var(--color-model-changing);
+  background: rgba(122, 70, 255, 0.08);
+}
+
+.equation-breakdown {
+  font-size: 0.9rem;
+  line-height: 1.2;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  text-align: center;
+  background: rgba(122, 70, 255, 0.08);
+}
+
+/* ==========================================================================
+   7. INPUT LAYOUT
+   ========================================================================== */
+/* Data entry comes from cfa-base.css. Only the label variable colours
+   are dividend-specific. */
+.label-var-dividend { color: var(--color-dividend-d); }
+.label-var-return   { color: var(--color-dividend-r); }
+.label-var-growth   { color: var(--color-dividend-g-text); }
+.label-var-periods  { color: var(--color-teal-data); }
+
+.legend-swatch-constant { background-color: var(--color-dividend-constant); }
+.legend-swatch-growth { background-color: var(--color-dividend-growth); }
+.legend-swatch-changing { background-color: var(--color-dividend-changing); }
+
+#data-entry #validation-summary {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+}
+
+/* Fieldset legend: match input labels */
+#data-entry .model-selector-label {
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   8. EQUATION NOTE
+   ========================================================================== */
+.equation-note {
+  font-size: 0.8125rem;
+  color: var(--color-gray-600);
+  font-style: italic;
+  text-align: center;
+  margin-top: 0.5rem;
+}
+
+/* ==========================================================================
+   9. CHANGING EQUATION SCROLL
+   ========================================================================== */
+.changing-equation-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+.changing-equation-scroll:focus {
+  outline: 2px solid #3c6ae5;
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+.changing-equation-scroll::-webkit-scrollbar {
+  height: 0;
+}
+
+/* ==========================================================================
+   Moved from local cfa-base (Phase 2 unify) — explorer-only overrides
+   ========================================================================== */
+
+.calculator-instructions{
+  font-size: 1rem;
+  color: var(--color-gray-600);
+  margin-top: 1rem;
+  margin-bottom: 1.25rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.validation-summary a{
+  color: var(--color-red-800);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.validation-summary a:hover{
+  text-decoration: underline;
+}
+
+.validation-summary a:focus{
+  outline: 2px solid var(--color-red-700);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
