@@ -1,0 +1,520 @@
+/* ==========================================================================
+   Bond YTM Calculator Specific Styles
+   Bond YTM-specific colors, layouts, and components
+   Requires: cfa-base.css
+   ========================================================================== */
+
+/* ==========================================================================
+   1. BOND YTM SPECIFIC COLOR ASSIGNMENTS
+   ========================================================================== */
+:root {
+  /* Bond YTM Calculator Specific Colors - Aligned with EE01 */
+  --color-ytm-yield: #7a46ff;                           /* Purple - r (yield/rate) */
+  --color-ytm-coupon: var(--color-blue-interactive);    /* #3c6ae5 - PMT (coupon payments) */
+  --color-ytm-purchase: var(--color-orange-deep);       /* #b95b1d - PV (bond purchase) */
+  --color-ytm-principal: #0079a6;                       /* Teal - FV (principal/face value) */
+  --color-ytm-time: var(--color-green-data);            /* #07514F - T (time) */
+  --color-ytm-time-text: var(--color-ytm-time);                       /* T - matches chart + MathML equation */
+  --color-ytm-price: var(--color-blue-interactive);     /* #3c6ae5 - Bond price */
+  /* Cash-flow table: darker text for WCAG AA on white backgrounds */
+  --bond-cashflow-text-ytm: #4c1d95;
+  --bond-cashflow-text-pmt: #1e3a8a;
+  --bond-cashflow-text-fv: #115e59;
+}
+
+/* ==========================================================================
+   2. RESULT BOXES "“ Bond YTM Specific
+   ========================================================================== */
+.result-box.ytm-result {
+  background-color: var(--color-bg-purple);
+  border-color: var(--color-purple-bold);
+}
+
+.result-box.bond-details {
+  background-color: var(--color-bg-blue);
+  border-color: var(--color-blue-interactive);
+}
+
+.result-box.price-comparison {
+  background-color: var(--color-bg-orange);
+  border-color: var(--color-orange-contrast);
+}
+
+/* Titles sit on 10% tints — use the tint-safe family from cfa-base. */
+.result-title.ytm-result {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-purple-contrast);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.result-title.bond-details {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-blue-contrast);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.result-title.price-comparison {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-orange-contrast);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.result-value {
+  color: var(--color-purple-contrast);
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+
+.result-value-small {
+  font-size: 1rem;
+  color: var(--color-gray-700);
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+}
+
+.analysis-content {
+  font-size: 1rem;
+  color: var(--color-gray-800);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.analysis-type {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.analysis-details {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-gray-300);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 1rem;
+}
+
+/* ==========================================================================
+   3. INFO BOX (Bond-specific static info display)
+   ========================================================================== */
+.info-box {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem 1rem;
+  padding: 0.75rem;
+  background-color: var(--color-bg-blue);
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.info-label {
+  color: var(--color-gray-700);
+}
+
+.info-value {
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   4. INPUT LAYOUT — data entry comes from cfa-base.css
+   Only the label variable colours are YTM-specific.
+   ========================================================================== */
+.label-var-price  { color: var(--color-ytm-purchase); }
+.label-var-coupon { color: var(--color-ytm-coupon); }
+.label-var-term   { color: var(--color-ytm-time-text); }
+
+.legend-swatch-purchase { background-color: var(--color-ytm-purchase); }
+.legend-swatch-coupon { background-color: var(--color-ytm-coupon); }
+.legend-swatch-principal { background-color: var(--color-ytm-principal); }
+.legend-var-purchase { color: var(--color-ytm-purchase); }
+.legend-var-coupon { color: var(--color-ytm-coupon); }
+.legend-var-principal { color: var(--color-ytm-principal); }
+.legend-var-yield { color: var(--color-ytm-yield); }
+.legend-line-yield {
+  width: 1.5rem;
+  height: 0;
+  background: none;
+  border: 0;
+  border-bottom: 2px dashed var(--color-ytm-yield);
+}
+
+#calculator .input-section {
+  max-width: 100%;
+  min-width: 0;
+}
+
+#calculator .validation-summary {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+}
+
+/* ==========================================================================
+   5. EQUATION DISPLAY "“ Bond YTM Specific
+   ========================================================================== */
+
+.equation-container {
+  padding: 1rem;
+  margin: 0.75rem 0;
+  background: white;
+  border: 1px solid var(--color-gray-200);
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  overflow-y: visible;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  container-type: inline-size;
+  container-name: equation;
+  /* Reserve height to limit layout shift, but let tall/zoomed maths grow */
+  min-height: 160px;
+  height: auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Focus style for keyboard navigation */
+.equation-container:focus-visible {
+  outline: 2px solid var(--color-blue-interactive);
+  outline-offset: 2px;
+}
+
+/* Hide raw MathML until MathJax processes it */
+.equation-container math {
+  visibility: hidden;
+}
+
+/* Show MathJax processed content */
+.equation-container .MathJax {
+  visibility: visible !important;
+}
+
+.equation-container mjx-container {
+  visibility: visible !important;
+}
+
+/* MathJax wrapper - stable, no transforms */
+.equation-container .MathJax,
+.equation-container mjx-container {
+  font-size: 100% !important;
+  margin: 0 auto !important;
+  max-width: 100% !important;
+  overflow: visible !important;
+  display: block !important;
+  box-sizing: border-box !important;
+}
+
+/* Force MathJax presentation spans to never be scrollable */
+.equation-container .MathJax[role="presentation"],
+.equation-container span.MathJax {
+  overflow: visible !important;
+  max-width: none !important;
+  width: auto !important;
+}
+
+/* Force all descendants of MathJax to never be scrollable */
+.equation-container .MathJax *,
+.equation-container .MathJax[role="presentation"] * {
+  overflow: visible !important;
+}
+
+/* Center the MathML equation itself */
+.equation-container math {
+  display: inline-block;
+  text-align: center;
+}
+
+/* Center the equation wrapper */
+.equation-math-wrapper {
+  text-align: center;
+  width: 100%;
+  display: block;
+}
+
+.equation-math-wrapper math {
+  margin: 0 auto;
+}
+
+/* Left-align the text explanation below the equation */
+.equation-explanation {
+  text-align: left;
+  margin-top: 0.5rem;
+  font-size: 1rem;
+  color: #374151;
+}
+
+/* Print: always show equation at full size */
+@media print {
+  #dynamic-equation-container .MathJax,
+  #dynamic-equation-container mjx-container {
+    transform: none !important;
+  }
+  
+  .equation-container .MathJax,
+  .equation-container mjx-container {
+    transform: none !important;
+  }
+}
+
+/* Responsive equation scaling */
+@media (max-width: 768px) {
+  .equation-container math {
+    font-size: 0.95em;
+  }
+  .equation-container {
+    padding: 0.75rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .equation-container math {
+    font-size: 0.85em;
+  }
+  .equation-container {
+    padding: 0.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .equation-container math {
+    font-size: 0.75em;
+  }
+  .equation-container {
+    padding: 0.25rem;
+  }
+}
+
+/* MathML styling */
+math {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-gray-800);
+  margin: 0.5rem 0;
+}
+
+/* Wrapper for equation centering */
+.equation-math-wrapper {
+  display: block;
+  text-align: center;
+  width: 100%;
+}
+
+.equation-math-wrapper math {
+  display: inline-block;
+  margin: 0 auto;
+}
+
+/* Explanation text below equation */
+.equation-explanation {
+  text-align: left;
+  font-size: 1rem;
+  color: var(--color-gray-700);
+  margin-top: 0.5rem;
+}
+
+/* Static equation containers - need more height for larger formulas */
+#static-equation-card .equation-container {
+  min-height: 160px;
+  height: auto;
+}
+
+/* Dynamic equation container - reserved height limits jumping, but grows if needed */
+#dynamic-equation-container {
+  min-height: 160px;
+  height: auto;
+}
+
+#dynamic-equation-container math {
+  font-size: 1rem;
+  color: var(--color-gray-700);
+  visibility: hidden; /* Hide until MathJax renders */
+}
+
+/* MathJax wrapper - centered and stable */
+#dynamic-equation-container .MathJax,
+#dynamic-equation-container mjx-container {
+  font-size: 100% !important;
+  margin: 0 auto !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  display: block !important;
+  box-sizing: border-box !important;
+}
+
+/* Ensure centering wrapper */
+#dynamic-equation-container .equation-math-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+/* Print: always show equation at full size */
+@media print {
+  #dynamic-equation-container .MathJax,
+  #dynamic-equation-container mjx-container {
+    transform: none !important;
+  }
+}
+
+/* Dynamic equation responsive scaling */
+@media (max-width: 900px) {
+  #dynamic-equation-container math {
+    font-size: 0.9em;
+  }
+}
+
+@media (max-width: 768px) {
+  #dynamic-equation-container math {
+    font-size: 0.8em;
+  }
+}
+
+@media (max-width: 640px) {
+  #dynamic-equation-container math {
+    font-size: 0.7em;
+  }
+}
+
+@media (max-width: 480px) {
+  #dynamic-equation-container math {
+    font-size: 0.6em;
+  }
+}
+
+@media (max-width: 400px) {
+  #dynamic-equation-container math {
+    font-size: 0.55em;
+  }
+}
+
+@media (max-width: 360px) {
+  #dynamic-equation-container math {
+    font-size: 0.5em;
+  }
+}
+
+/* Container queries for zoom support */
+@container equation (max-width: 700px) {
+  #dynamic-equation-container math {
+    font-size: 0.85em;
+  }
+}
+
+@container equation (max-width: 600px) {
+  #dynamic-equation-container math {
+    font-size: 0.75em;
+  }
+}
+
+@container equation (max-width: 500px) {
+  #dynamic-equation-container math {
+    font-size: 0.65em;
+  }
+}
+
+@container equation (max-width: 400px) {
+  #dynamic-equation-container math {
+    font-size: 0.55em;
+  }
+}
+
+@container equation (max-width: 320px) {
+  #dynamic-equation-container math {
+    font-size: 0.5em;
+  }
+}
+
+math msub mtext {
+  font-size: 0.75em;
+}
+
+math mfrac {
+  margin: 0 0.2em;
+}
+
+math mo {
+  margin: 0 0.1em;
+}
+
+/* ==========================================================================
+   6. CHART ACCESSIBILITY OVERLAY
+   ========================================================================== */
+.chart-a11y-overlay .chart-point:focus-visible {
+  outline: 2px solid var(--color-blue-interactive);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   7. MODEL INFO LIST
+   ========================================================================== */
+.model-info-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.model-info-list li {
+  font-size: 1rem;
+  color: var(--color-gray-700);
+  line-height: 1.4;
+}
+
+.model-info-list li strong {
+  font-weight: 600;
+  color: var(--color-gray-800);
+}
+
+/* Chart note styling */
+.chart-note {
+  font-size: 0.75rem;
+  color: var(--color-gray-600);
+  margin-top: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-style: italic;
+  text-align: left;
+  width: 100%;
+  box-sizing: border-box;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* ==========================================================================
+   Moved from local cfa-base (Phase 1 unify) — Bond YTM-only overrides
+   ========================================================================== */
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .MathJax,
+  mjx-container {
+    transform: none !important;
+    transition: none !important;
+  }
+}

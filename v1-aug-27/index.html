@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bond Yield-to-Maturity Calculator | CFA Institute</title>
+  <meta name="description" content="Interactive bond yield-to-maturity calculator demonstrating internal rate of return calculations">
+  
+  <!-- Google Fonts: Lato (was @import in local cfa-base; load via link for shared master) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="cfa-base.css">
+  <link rel="stylesheet" href="bond-ytm-specific.css">
+  
+  <!-- MathJax for MathML rendering -->
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+      MathML: {
+        extensions: ["content-mathml.js"]
+      },
+      showProcessingMessages: false,
+      messageStyle: "none",
+      skipStartupTypeset: false,
+      
+      // Disable MathJax menu to prevent tabindex from being added
+      showMathMenu: false,
+      menuSettings: {
+        zoom: "None"
+      },
+      
+      // Process equations quickly to minimize layout shift
+      "HTML-CSS": {
+        scale: 100,
+        minScaleAdjust: 50
+      }
+    });
+    
+    // Fix WCAG issue: aria-hidden elements should not be focusable
+    // Run after MathJax finishes rendering
+    MathJax.Hub.Queue(function () {
+      fixAllAriaHiddenElements();
+      
+      // Show all rendered equations (they start hidden via CSS)
+      const allMath = document.querySelectorAll('.equation-container math');
+      allMath.forEach(math => {
+        math.style.visibility = 'visible';
+      });
+    });
+    
+    function fixAllAriaHiddenElements() {
+      // Fix 1: Remove tabindex and overflow from MathJax presentation spans and all descendants
+      const presentationSpans = document.querySelectorAll('span.MathJax');
+      presentationSpans.forEach(span => {
+        // Remove tabindex to prevent keyboard focus issues
+        span.removeAttribute('tabindex');
+        // Force remove any inline overflow styles that MathJax might add
+        span.style.setProperty('overflow', 'visible', 'important');
+        span.style.setProperty('overflow-x', 'visible', 'important');
+        span.style.setProperty('overflow-y', 'visible', 'important');
+        span.style.setProperty('max-width', 'none', 'important');
+        
+        // Also fix all child elements that might have overflow
+        const childrenWithOverflow = span.querySelectorAll('*');
+        childrenWithOverflow.forEach(child => {
+          child.style.setProperty('overflow', 'visible', 'important');
+          child.style.setProperty('overflow-x', 'visible', 'important');
+          child.style.setProperty('overflow-y', 'visible', 'important');
+        });
+      });
+      
+      // Fix 2: Remove aria-label from aria-hidden elements (not allowed)
+      const ariaHiddenWithLabel = document.querySelectorAll('[aria-hidden="true"][aria-label]');
+      ariaHiddenWithLabel.forEach(element => {
+        element.removeAttribute('aria-label');
+      });
+      
+      // Fix 3: All other aria-hidden elements should not be focusable
+      const ariaHiddenElements = document.querySelectorAll('[aria-hidden="true"]');
+      ariaHiddenElements.forEach(element => {
+        // Only set tabindex if not already set to -1
+        if (element.getAttribute('tabindex') !== '-1') {
+          element.setAttribute('tabindex', '-1');
+        }
+        
+        // Also fix any focusable children
+        const focusableChildren = element.querySelectorAll('[tabindex="0"], a, button, input, select, textarea');
+        focusableChildren.forEach(child => {
+          child.setAttribute('tabindex', '-1');
+        });
+      });
+    }
+    
+    // Set up MutationObserver to catch MathJax elements as they're created/modified
+    const observer = new MutationObserver(function(mutations) {
+      mutations.forEach(function(mutation) {
+        if (mutation.addedNodes.length || mutation.attributeName === 'style' || mutation.attributeName === 'tabindex') {
+          const mathJaxElements = document.querySelectorAll('.MathJax');
+          mathJaxElements.forEach(function(el) {
+            // Remove tabindex for accessibility
+            el.removeAttribute('tabindex');
+            
+            // Fix overflow styles
+            el.style.setProperty('overflow', 'visible', 'important');
+            el.style.setProperty('overflow-x', 'visible', 'important');
+            el.style.setProperty('overflow-y', 'visible', 'important');
+            el.style.setProperty('max-width', 'none', 'important');
+            
+            const children = el.querySelectorAll('*');
+            children.forEach(child => {
+              child.style.setProperty('overflow', 'visible', 'important');
+              child.style.setProperty('overflow-x', 'visible', 'important');
+              child.style.setProperty('overflow-y', 'visible', 'important');
+            });
+          });
+        }
+      });
+    });
+    
+    // Wait for DOM to be ready before observing
+    document.addEventListener('DOMContentLoaded', function() {
+      // Start observing the document for MathJax changes
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['style', 'class', 'tabindex']
+      });
+    });
+    
+    // Periodic cleanup - aggressively remove tabindex every 500ms for the first 5 seconds
+    let cleanupCount = 0;
+    const cleanupInterval = setInterval(function() {
+      const mathJaxElements = document.querySelectorAll('.MathJax[tabindex]');
+      mathJaxElements.forEach(function(el) {
+        el.removeAttribute('tabindex');
+      });
+      
+      cleanupCount++;
+      if (cleanupCount >= 10) {
+        clearInterval(cleanupInterval);
+      }
+    }, 500);
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=MML_HTMLorMML"></script>
+  <script>
+    // Ensure MathJax re-renders when content changes
+    if (typeof MathJax !== 'undefined') {
+      window.addEventListener('load', function() {
+        MathJax.Hub.Queue(["Typeset", MathJax.Hub]);
+      });
+    }
+  </script>
+  
+  <!-- Chart.js for visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <noscript>
+    <div style="background: #fef2f2; border: 2px solid #b91c1c; padding: 1rem; margin: 1rem; border-radius: 0.5rem; text-align: center;">
+      <strong>JavaScript Required:</strong> This calculator requires JavaScript to function. Please enable JavaScript in your browser settings.
+    </div>
+  </noscript>
+  
+  <div class="container">
+    <!-- Skip Links for Accessibility -->
+    <nav role="navigation" aria-label="Skip links">
+      <a href="#bond-price" class="skip-link">Skip to data entry</a>
+      <a href="#table-container" class="skip-link">Skip to data table</a>
+    </nav>
+    
+    <main class="content">
+      <!-- Card 1: Calculator -->
+      <section class="card" id="calculator" tabindex="-1" aria-labelledby="calculator-title">
+        <h4 class="card-title" id="calculator-title">Bond Yield-to-Maturity Calculator</h4>
+        <div class="card-content">
+          <p class="equation-intro">
+            Enter your bond details below. The yield-to-maturity calculation and visualizations will update automatically as you change the values.
+          </p>
+
+          <!-- Static info row -->
+          <div class="info-box">
+            <div class="info-item">
+              <span class="info-label">Face value:</span>
+              <span class="info-value">USD100.00</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Payment frequency:</span>
+              <span class="info-value">Semiannual</span>
+            </div>
+          </div>
+          <!-- Input controls -->
+          <div class="input-section">
+            <!-- Above inputs so narrow layouts do not reflow rows when the summary appears -->
+            <div id="validation-summary" class="validation-summary" style="display: none;">
+              <div class="validation-title">Please correct the following:</div>
+              <ul id="validation-list"></ul>
+            </div>
+
+            <div class="input-group-inline">
+              <div class="input-inline">
+                <label for="bond-price" class="input-label-inline">
+                  Bond purchase price (<span class="label-var-price">PV<sub>Coupon bond</sub></span>):
+                </label>
+                <div class="input-with-suffix-inline">
+                  <span class="input-prefix-inline">USD</span>
+                  <input 
+                    type="number" 
+                    id="bond-price" 
+                    class="input-field-inline input-with-prefix"
+                    min="10" max="200" step="0.1" value="97.8"
+                    inputmode="decimal"
+                    aria-describedby="bond-price-help">
+                  <span class="sr-only" id="bond-price-help">Enter a bond purchase price between USD10 and USD200</span>
+                </div>
+              </div>
+
+              <div class="input-inline">
+                <label for="coupon-payment" class="input-label-inline">
+                  Annual coupon payment (<span class="label-var-coupon">PMT</span>):
+                </label>
+                <div class="input-with-suffix-inline">
+                  <span class="input-prefix-inline">USD</span>
+                  <input 
+                    type="number" 
+                    id="coupon-payment" 
+                    class="input-field-inline input-with-prefix"
+                    min="0" max="30" step="0.1" value="11.0"
+                    inputmode="decimal"
+                    aria-describedby="coupon-payment-help">
+                  <span class="sr-only" id="coupon-payment-help">Enter annual coupon payment between USD0 and USD30</span>
+                </div>
+              </div>
+
+              <div class="input-inline">
+                <label for="years" class="input-label-inline">
+                  Years to maturity (<span class="label-var-term">𝑇</span>):
+                </label>
+                <div class="input-with-suffix-inline">
+                  <input 
+                    type="number" 
+                    id="years" 
+                    class="input-field-inline"
+                    min="0.5" max="10" step="0.5" value="5"
+                    inputmode="decimal"
+                    aria-describedby="years-help">
+                  <span class="sr-only" id="years-help">Enter years to maturity between 0.5 and 10 years, in 0.5 year increments</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 2: Dynamic Equation with Your Values -->
+      <section id="equation-card" class="card" aria-labelledby="equation-title">
+        <h4 class="card-title" id="equation-title">Bond Pricing Equation</h4>
+        <p class="equation-intro">
+          Using the semiannual bond valuation formula with your specific values:
+        </p>
+
+        <!-- Dynamic equation with actual values -->
+        <div class="equation-container" role="region" aria-label="Bond YTM calculation with your values" id="dynamic-equation-container" tabindex="0">
+          <div id="dynamic-mathml-equation">
+            <!-- Populated by JavaScript -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 3: Visualizer -->
+      <section class="card" id="visualizer" tabindex="-1" aria-labelledby="visualizer-title">
+        <h4 class="card-title" id="visualizer-title">Bond Cash Flow and Yield Analysis</h4>
+        <div class="card-content">
+          <!-- View toggle buttons -->
+          <div class="view-controls">
+            <nav aria-label="Chart legend" id="chart-legend" class="legend">
+              <span class="legend-item">
+                <span class="legend-color legend-swatch-purchase" aria-hidden="true"></span>
+                Bond purchase price <span class="legend-var-wrap"><span class="legend-paren">(</span><span class="legend-var legend-var-purchase">PV<sub>Coupon bond</sub></span><span class="legend-paren">)</span></span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-color legend-swatch-coupon" aria-hidden="true"></span>
+                Coupon payments <span class="legend-var-wrap"><span class="legend-paren">(</span><span class="legend-var legend-var-coupon">PMT</span><span class="legend-paren">)</span></span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-color legend-swatch-principal" aria-hidden="true"></span>
+                Principal repayment <span class="legend-var-wrap"><span class="legend-paren">(</span><span class="legend-var legend-var-principal">FV</span><span class="legend-paren">)</span></span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-color legend-dashed-line legend-line-yield" aria-hidden="true"></span>
+                Yield-to-maturity <span class="legend-var-wrap"><span class="legend-paren">(</span><span class="legend-var legend-var-yield">𝑟</span><span class="legend-paren">)</span></span>
+              </span>
+            </nav>
+            
+            <div class="button-group" role="toolbar" aria-label="Chart or table view" aria-describedby="view-toggle-help">
+              <button id="chart-view-btn" class="toggle-btn active" aria-pressed="true" aria-controls="chart-container">
+                Chart
+              </button>
+              <button id="table-view-btn" class="toggle-btn" aria-pressed="false" aria-controls="table-container">
+                Table
+              </button>
+            </div>
+          </div>
+          <p id="chart-helper-text" class="text-xs text-gray-500" style="display: none; margin-bottom: 0.75rem;">
+            Chart view is not available at narrow screen widths. Showing table view.
+          </p>
+          <p id="view-toggle-help" class="sr-only">
+            Chart and Table act as a single toolbar: only one button is in the tab order at a time. Use left and right arrow keys to move between them. Table lists every value in one place.
+          </p>
+
+          <!-- Screen reader announcement for view changes -->
+          <div class="sr-only" aria-live="polite" aria-atomic="true" id="view-announcement"></div>
+
+          <!-- Hidden chart description -->
+          <div class="sr-only" id="ytm-chart-desc">
+            <h4 id="ytm-chart-title">Bond cash flows and yield-to-maturity over time</h4>
+            <p>
+              This chart displays the complete cash flow timeline for a bond investment.
+              At period 0, the bond purchase price is shown as a negative cash flow (money paid out).
+              Then, at each semiannual period, the bond pays a coupon payment shown in blue.
+              At the final maturity date, both the last coupon payment and the principal repayment
+              (face value, shown in teal) are received. The dashed purple line shows the calculated
+              yield-to-maturity on the right axis.
+            </p>
+          </div>
+          <p id="chart-keyboard-help" class="sr-only">
+            Use Left and Right arrow keys to move between semiannual periods. Home moves to the first period and End moves to the last period.
+          </p>
+          <p id="chart-point-announcement" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+
+          <!-- Chart container -->
+          <div id="chart-container" class="chart-wrapper" 
+               role="region" 
+               aria-labelledby="ytm-chart-title" 
+               aria-describedby="ytm-chart-desc"
+               tabindex="-1"
+               style="overflow: visible;">
+            <canvas id="ytm-chart" role="img"
+                    aria-labelledby="ytm-chart-title"
+                    aria-describedby="ytm-chart-desc chart-keyboard-help"></canvas>
+          </div>
+
+          <!-- Table container -->
+          <div id="table-container" class="table-wrapper table-card-layout" style="display: none;"
+               aria-hidden="true"
+               role="region"
+               aria-label="Bond cash flow and yield table"
+               tabindex="0">
+            <table id="cash-flow-table" class="data-table">
+              <!-- Populated by JavaScript -->
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="results-card" aria-labelledby="results-heading">
+        <h4 class="card-title" id="results-heading">Results and Analysis</h4>
+        <div class="card-content">
+          <div id="results-content" aria-live="polite" aria-atomic="false">
+            <!-- Populated by JavaScript -->
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script type="module" src="bond-ytm-calculator.js"></script>
+</body>
+</html>
